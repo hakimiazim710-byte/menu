@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>TunjukPesan: Menu Digital</title>
+<meta name="claude:search" content="TunjukPesan is a simple digital ordering menu for customers who are deaf or have speech difficulties. You tap your allergies, food, drinks, spice level and dine in or takeaway, then show the big summary screen to the seller. It looks like a clean mobile ordering app with large buttons and food emoji, similar to a kiosk menu.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8fb;--fg:#14213d;--muted:#5b6475;--card:#ffffff;--border:#cfd7e3;--accent:#1f3a5f;--accent-fg:#ffffff;--soft:#e6eef9;--danger:#c62828;--danger-bg:#fdeaea;--ok:#1b7f4b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--fg:#eef2f9;--muted:#a3adc2;--card:#182236;--border:#2e3b55;--accent:#7fb2ff;--accent-fg:#0f1624;--soft:#1e2c47;--danger:#ff8a80;--danger-bg:#3a1c1c;--ok:#6fdc9f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--fg:#eef2f9;--muted:#a3adc2;--card:#182236;--border:#2e3b55;--accent:#7fb2ff;--accent-fg:#0f1624;--soft:#1e2c47;--danger:#ff8a80;--danger-bg:#3a1c1c;--ok:#6fdc9f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.35;padding-bottom:110px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+h1{font-size:1.25rem;margin:0}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.steps{display:flex;gap:6px;margin:0 0 16px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--border)}
+.steps i.on{background:var(--accent)}
+h2{font-size:1.4rem;margin:0 0 2px}
+.en{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:12px 8px;text-align:center;color:var(--fg);font:inherit}
+.item.sel{border-color:var(--accent);background:var(--soft)}
+.item.bad.sel{border-color:var(--danger);background:var(--danger-bg)}
+.emo{font-size:2.6rem;line-height:1.1;display:block}
+.nm{font-weight:700;display:block;margin-top:4px}
+.sm{color:var(--muted);font-size:.8rem;display:block}
+.qty{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.qty button{width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);background:var(--card);color:var(--accent);font-size:1.4rem;font-weight:700}
+.qty b{min-width:20px;font-size:1.2rem}
+.group{font-weight:700;margin:16px 0 8px;color:var(--muted);text-transform:uppercase;font-size:.8rem;letter-spacing:.04em}
+.row{display:grid;grid-template-columns:1fr;gap:10px}
+.big{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;font-size:1.1rem}
+.big .emo{font-size:2rem}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+nav .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--accent);font:inherit;font-weight:700;font-size:1.05rem}
+.btn.pri{background:var(--accent);color:var(--accent-fg)}
+.btn[disabled]{opacity:.4}
+.sum{background:var(--card);border:3px solid var(--accent);border-radius:20px;padding:16px}
+.sum .say{font-size:1.5rem;font-weight:800;margin:0 0 10px}
+.warn{background:var(--danger-bg);border:3px solid var(--danger);color:var(--danger);border-radius:14px;padding:12px;font-size:1.3rem;font-weight:800;margin:0 0 12px}
+.line{display:flex;justify-content:space-between;align-items:center;font-size:1.3rem;padding:8px 0;border-bottom:1px solid var(--border)}
+.line:last-child{border-bottom:0}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:6px 14px;font-weight:700;margin:4px 6px 0 0;font-size:1.1rem}
+.ok{color:var(--ok);font-weight:700;font-size:1.1rem;margin-top:10px}
+.hint{color:var(--muted);font-size:.85rem;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>TunjukPesan</h1></header>
+  <p class="sub">Saya tidak boleh mendengar. Sila tunjuk skrin ini kepada penjual. <br>I cannot hear. Please show this screen to the seller.</p>
+  <div class="steps" id="steps"></div>
+  <main id="main"></main>
+</div>
+<nav><div class="in"><button class="btn" id="back">Kembali</button><button class="btn pri" id="next">Seterusnya</button></div></nav>
+<script>
+var FOOD=[["nasi_lemak","🍛","Nasi Lemak","Coconut rice"],["nasi_goreng","🍚","Nasi Goreng","Fried rice"],["mee_goreng","🍜","Mee Goreng","Fried noodles"],["roti_canai","🥞","Roti Canai","Flatbread"],["laksa","🍲","Laksa","Noodle soup"],["sate","🍢","Sate","Satay"],["ayam_goreng","🍗","Ayam Goreng","Fried chicken"],["ckt","🍝","Char Kuey Teow","Fried flat noodles"]];
+var DRINK=[["teh_tarik","🧋","Teh Tarik","Milk tea"],["teh_o_ais","🥤","Teh O Ais","Iced tea"],["kopi","☕","Kopi","Coffee"],["air_kosong","💧","Air Kosong","Plain water"]];
+var ALLERGY=[["Telur","Egg","🥚"],["Kacang","Peanuts","🥜"],["Seafood","Seafood","🦐"],["Susu","Milk","🥛"]];
+var SPICE=[["Tak pedas","No spice",0],["Sedikit","Mild",1],["Sederhana","Medium",2],["Pedas","Extra hot",3]];
+var MODE=[["Makan sini","Dine in","🍽️"],["Tapau","Takeaway","🥡"]];
+var S={step:0,allergy:{},noAllergy:false,qty:{},spice:null,mode:null};
+var NAME={};FOOD.concat(DRINK).forEach(function(x){NAME[x[0]]=x});
+function total(){var t=0;for(var k in S.qty)t+=S.qty[k];return t}
+function chili(n){return n?"🌶️".repeat(n):"–"}
+function items(list){return '<div class="grid">'+list.map(function(x){var q=S.qty[x[0]]||0;return '<div class="item'+(q?' sel':'')+'"><span class="emo">'+x[1]+'</span><span class="nm">'+x[2]+'</span><span class="sm">'+x[3]+'</span><div class="qty"><button data-a="minus" data-k="'+x[0]+'" aria-label="Kurang">−</button><b>'+q+'</b><button data-a="plus" data-k="'+x[0]+'" aria-label="Tambah">+</button></div></div>'}).join('')+'</div>'}
+function render(){
+  var st=document.getElementById('steps');st.innerHTML=[0,1,2,3].map(function(i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('');
+  var h='';
+  if(S.step===0){
+    h='<h2>1. Alergi</h2><p class="en">Allergies. Tap if you are allergic.</p><div class="grid">'+ALLERGY.map(function(a){return '<button class="item bad'+(S.allergy[a[0]]?' sel':'')+'" data-a="allergy" data-k="'+a[0]+'"><span class="emo">'+a[2]+'</span><span class="nm">Alergi '+a[0]+'</span><span class="sm">Allergic to '+a[1].toLowerCase()+'</span></button>'}).join('')+'</div><div class="row" style="margin-top:10px"><button class="item big'+(S.noAllergy?' sel':'')+'" data-a="noallergy"><span class="emo">✅</span><span><span class="nm">Tiada alergi</span><span class="sm">No allergies</span></span></button></div>';
+  }else if(S.step===1){
+    h='<h2>2. Pilih makanan dan minuman</h2><p class="en">Choose food and drinks. Use + and −.</p><div class="group">Makanan / Food</div>'+items(FOOD)+'<div class="group">Minuman / Drinks</div>'+items(DRINK);
+  }else if(S.step===2){
+    h='<h2>3. Tahap pedas</h2><p class="en">Spice level</p><div class="row">'+SPICE.map(function(s){return '<button class="item big'+(S.spice===s[2]?' sel':'')+'" data-a="spice" data-k="'+s[2]+'"><span class="emo">'+chili(s[2])+'</span><span><span class="nm">'+s[0]+'</span><span class="sm">'+s[1]+'</span></span></button>'}).join('')+'</div><div class="group">Makan sini atau tapau? / Dine in or takeaway?</div><div class="row">'+MODE.map(function(m,i){return '<button class="item big'+(S.mode===i?' sel':'')+'" data-a="mode" data-k="'+i+'"><span class="emo">'+m[2]+'</span><span><span class="nm">'+m[0]+'</span><span class="sm">'+m[1]+'</span></span></button>'}).join('')+'</div>';
+  }else{
+    var al=Object.keys(S.allergy).filter(function(k){return S.allergy[k]});
+    h='<div class="sum"><p class="say">Saya tidak boleh mendengar.<br><span style="font-weight:600;font-size:1.05rem">I cannot hear. My order:</span></p>';
+    h+=al.length?'<div class="warn">⚠️ ALERGI / ALLERGY: '+al.join(', ').toUpperCase()+'</div>':'<div class="ok">✅ Tiada alergi / No allergies</div>';
+    h+='<div style="margin-top:8px">'+Object.keys(S.qty).filter(function(k){return S.qty[k]}).map(function(k){var n=NAME[k];return '<div class="line"><span>'+n[1]+' '+n[2]+'</span><b>× '+S.qty[k]+'</b></div>'}).join('')+'</div>';
+    h+='<div style="margin-top:10px"><span class="tag">'+chili(S.spice)+' '+SPICE[S.spice][0]+'</span><span class="tag">'+MODE[S.mode][2]+' '+MODE[S.mode][0]+'</span></div></div><p class="hint">Tunjuk skrin ini kepada penjual. Show this screen to the seller.</p>';
+  }
+  document.getElementById('main').innerHTML=h;
+  var b=document.getElementById('back'),n=document.getElementById('next');
+  b.style.visibility=S.step===0?'hidden':'visible';
+  b.textContent=S.step===3?'Ubah':'Kembali';
+  n.textContent=S.step===3?'Pesanan baharu':'Seterusnya';
+  var ok=S.step===0?(S.noAllergy||Object.keys(S.allergy).some(function(k){return S.allergy[k]})):S.step===1?total()>0:S.step===2?(S.spice!==null&&S.mode!==null):true;
+  n.disabled=!ok;
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-a]');if(!t)return;
+  var a=t.getAttribute('data-a'),k=t.getAttribute('data-k'),y=window.scrollY;
+  if(a==='allergy'){S.allergy[k]=!S.allergy[k];if(S.allergy[k])S.noAllergy=false}
+  else if(a==='noallergy'){S.noAllergy=!S.noAllergy;if(S.noAllergy)S.allergy={}}
+  else if(a==='plus'){S.qty[k]=(S.qty[k]||0)+1}
+  else if(a==='minus'){S.qty[k]=Math.max(0,(S.qty[k]||0)-1)}
+  else if(a==='spice'){S.spice=+k}
+  else if(a==='mode'){S.mode=+k}
+  render();window.scrollTo(0,y);
+});
+document.getElementById('next').onclick=function(){if(S.step===3){S={step:0,allergy:{},noAllergy:false,qty:{},spice:null,mode:null}}else S.step++;render()};
+document.getElementById('back').onclick=function(){if(S.step>0)S.step--;render()};
+render();
+</script>
+</body>
+</html>
